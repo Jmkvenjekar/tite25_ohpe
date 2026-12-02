@@ -1,14 +1,16 @@
-# 'pip install PySide6' tarvitaan 
 import sys
 import random
-from PySide6.QtWidgets import QApplication, QGraphicsView, QGraphicsScene, QMenu
-from PySide6.QtGui import QPainter, QPen, QBrush, QFont
+
+from PySide6.QtWidgets import QApplication, QGraphicsView, QGraphicsScene
+from PySide6.QtGui import QPainter, QPen, QBrush
 from PySide6.QtCore import Qt, QTimer
 
-# vakiot
+
+# Vakiot
 CELL_SIZE = 20
 GRID_WIDTH = 20
 GRID_HEIGHT = 15
+
 
 class SnakeGame(QGraphicsView):
     def __init__(self):
@@ -20,21 +22,21 @@ class SnakeGame(QGraphicsView):
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.update_game)
-        
+
         self.start_game()
 
     def keyPressEvent(self, event):
         key = event.key()
-        if key in (Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down):
-            # päivitetään suunta vain jos se ei ole vastakkainen valitulle suunnalle
-            if key == Qt.Key_Left and self.direction != Qt.Key_Right:
-                self.direction = key
-            elif key == Qt.Key_Right and self.direction != Qt.Key_Left:
-                self.direction = key
-            elif key == Qt.Key_Up and self.direction != Qt.Key_Down:
-                self.direction = key
-            elif key == Qt.Key_Down and self.direction != Qt.Key_Up:
-                self.direction = key
+
+        # Vaihdetaan suuntaa, jos nuoli ei osoita vastakkaiseen suuntaan.
+        if key == Qt.Key_Left and self.direction != Qt.Key_Right:
+            self.direction = key
+        elif key == Qt.Key_Right and self.direction != Qt.Key_Left:
+            self.direction = key
+        elif key == Qt.Key_Up and self.direction != Qt.Key_Down:
+            self.direction = key
+        elif key == Qt.Key_Down and self.direction != Qt.Key_Up:
+            self.direction = key
 
     def update_game(self):
         head_x, head_y = self.snake[0]
@@ -54,28 +56,57 @@ class SnakeGame(QGraphicsView):
             return
 
         self.snake.insert(0, new_head)
-        
-        self.snake.pop()
 
+        if new_head == self.food:
+            self.food = self.spawn_food()
+
+        self.snake.pop()
         self.print_game()
 
     def print_game(self):
         self.scene().clear()
 
-        for segment in self.snake:
-            x, y = segment
-            self.scene().addRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE, QPen(Qt.black), QBrush(Qt.black))
-        
+        # Piirretään jokainen madon pala vihreänä neliönä.
+        for x, y in self.snake:
+            self.scene().addRect(
+                x * CELL_SIZE, y * CELL_SIZE,
+                CELL_SIZE, CELL_SIZE,
+                QPen(Qt.darkGreen), QBrush(Qt.green)
+            )
+
+        # Piirretään ruoka punaisena ympyränä.
+        food_x, food_y = self.food
+        self.scene().addEllipse(
+            food_x * CELL_SIZE, food_y * CELL_SIZE,
+            CELL_SIZE, CELL_SIZE,
+            QPen(Qt.darkRed), QBrush(Qt.red)
+        )
+
+    def spawn_food(self):
+        # Arvotaan ruoka ruutuun, jossa ei ole matoa.
+        vapaat_ruudut = [
+            (x, y)
+            for x in range(GRID_WIDTH)
+            for y in range(GRID_HEIGHT)
+            if (x, y) not in self.snake
+        ]
+        return random.choice(vapaat_ruudut)
+
     def start_game(self):
         self.direction = Qt.Key_Right
         self.snake = [(5, 5), (5, 6), (5, 7)]
+        self.food = self.spawn_food()
+
+        self.print_game()
         self.timer.start(300)
+
 
 def main():
     app = QApplication(sys.argv)
     game = SnakeGame()
     game.show()
     sys.exit(app.exec())
+
 
 if __name__ == "__main__":
     main()
