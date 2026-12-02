@@ -2,7 +2,7 @@ import sys
 import random
 
 from PySide6.QtWidgets import QApplication, QGraphicsView, QGraphicsScene
-from PySide6.QtGui import QPainter, QPen, QBrush
+from PySide6.QtGui import QPainter, QPen, QBrush, QFont
 from PySide6.QtCore import Qt, QTimer
 
 
@@ -22,6 +22,8 @@ class SnakeGame(QGraphicsView):
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.update_game)
+
+        self.score = 0
 
         self.start_game()
 
@@ -59,6 +61,7 @@ class SnakeGame(QGraphicsView):
 
         if new_head == self.food:
             self.food = self.spawn_food()
+            self.score += 1
 
         self.snake.pop()
         self.print_game()
@@ -82,6 +85,8 @@ class SnakeGame(QGraphicsView):
             QPen(Qt.darkRed), QBrush(Qt.red)
         )
 
+        self.scene().addText(f"Score: {self.score}", QFont("Arial", 12))
+
     def spawn_food(self):
         # Arvotaan ruoka ruutuun, jossa ei ole matoa.
         vapaat_ruudut = [
@@ -99,6 +104,7 @@ class SnakeGame(QGraphicsView):
 
         self.print_game()
         self.timer.start(300)
+        
 
 
 def main():
