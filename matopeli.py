@@ -25,10 +25,17 @@ class SnakeGame(QGraphicsView):
 
         self.score = 0
 
-        self.start_game()
+        self.game_started = False
+        self.init_screen()
 
     def keyPressEvent(self, event):
         key = event.key()
+
+        if not self.game_started:
+            if key == event.key():
+                self.game_started = True
+                self.scene().clear()
+                self.start_game()
 
         # Vaihdetaan suuntaa, jos nuoli ei osoita vastakkaiseen suuntaan.
         if key == Qt.Key_Left and self.direction != Qt.Key_Right:
@@ -64,6 +71,11 @@ class SnakeGame(QGraphicsView):
             self.score += 1
         else:
             self.snake.pop()
+
+        if self.score == self.level_limit:
+            self.level_limit += 5
+            self.timer_delay *= 0.9
+            self.timer.setInterval(self.timer_delay)
     
         self.print_game()
 
@@ -103,10 +115,17 @@ class SnakeGame(QGraphicsView):
         self.snake = [(5, 5), (5, 6), (5, 7)]
         self.food = self.spawn_food()
 
-        self.print_game()
-        self.timer.start(300)
-        
+        self.level_limit = 5
+        self.timer_delay = 300
 
+        self.print_game()
+        self.timer.start(self.timer_delay)
+        
+    def init_screen(self):
+        start_text = self.scene().addText("Press any key to start", QFont("Arial", 18))
+        text_width = start_text.boundingRect().width()
+        text_x = (self.width() - text_width) / 5
+        start_text.setPos(text_x, GRID_HEIGHT * CELL_SIZE / 2)
 
 def main():
     app = QApplication(sys.argv)
