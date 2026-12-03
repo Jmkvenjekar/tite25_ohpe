@@ -69,6 +69,11 @@ class SnakeGame(QGraphicsView):
         # Pelialueen rajat
         if new_head in self.snake or not (0 <= new_head[0] < GRID_WIDTH) or not (0 <= new_head[1] < GRID_HEIGHT):
             self.timer.stop()
+             # Game over text
+            game_over_text = self.scene().addText("Game Over", QFont("Arial", 24))
+            text_width = game_over_text.boundingRect().width()
+            text_x = (self.width() - text_width) / 2
+            game_over_text.setPos(text_x, GRID_HEIGHT * CELL_SIZE / 2)
             self.gameOverEffect.play()
             return
 
@@ -77,6 +82,11 @@ class SnakeGame(QGraphicsView):
         if new_head == self.food:
             self.food = self.spawn_food()
             self.score += 1
+            
+            if self.score == self.level_limit:
+                self.level_limit += 5
+                self.timer_delay *= 0.9
+                self.timer.setInterval(self.timer_delay)
             self.pickupEffect.play()
 
         else:
@@ -120,6 +130,14 @@ class SnakeGame(QGraphicsView):
         ]
         return random.choice(vapaat_ruudut)
 
+    # add food
+    def spawn_food(self):
+        while True:
+            x = random.randint(0, GRID_WIDTH - 1)
+            y = random.randint(0, GRID_HEIGHT - 1)
+            if (x, y) not in self.snake:
+                return x, y
+
     def start_game(self):
         self.direction = Qt.Key_Right
         self.snake = [(5, 5), (5, 6), (5, 7)]
@@ -129,6 +147,10 @@ class SnakeGame(QGraphicsView):
         self.timer_delay = 300
 
         self.print_game()
+        self.timer.start(300)
+        # for levels
+        self.level_limit = 5
+        self.timer_delay = 300
         self.timer.start(self.timer_delay)
         
     def init_screen(self):
