@@ -3,7 +3,8 @@ import random
 
 from PySide6.QtWidgets import QApplication, QGraphicsView, QGraphicsScene
 from PySide6.QtGui import QPainter, QPen, QBrush, QFont
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QUrl, Qt, QTimer
+from PySide6.QtMultimedia import QSoundEffect
 
 
 # Vakiot
@@ -24,6 +25,12 @@ class SnakeGame(QGraphicsView):
         self.timer.timeout.connect(self.update_game)
 
         self.score = 0
+
+        self.pickupEffect = QSoundEffect()
+        self.pickupEffect.setSource(QUrl.fromLocalFile("./Pickup.wav"))
+
+        self.gameOverEffect = QSoundEffect()
+        self.gameOverEffect.setSource(QUrl.fromLocalFile("./GameOver.wav"))
 
         self.game_started = False
         self.init_screen()
@@ -62,6 +69,7 @@ class SnakeGame(QGraphicsView):
         # Pelialueen rajat
         if new_head in self.snake or not (0 <= new_head[0] < GRID_WIDTH) or not (0 <= new_head[1] < GRID_HEIGHT):
             self.timer.stop()
+            self.gameOverEffect.play()
             return
 
         self.snake.insert(0, new_head)
@@ -69,6 +77,8 @@ class SnakeGame(QGraphicsView):
         if new_head == self.food:
             self.food = self.spawn_food()
             self.score += 1
+            self.pickupEffect.play()
+
         else:
             self.snake.pop()
 
